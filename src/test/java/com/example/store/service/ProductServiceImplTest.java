@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -149,5 +150,33 @@ class ProductServiceImplTest {
 
         assertTrue(productNotFoundException.getMessage().contains("id: 99"));
         verify(productRepository, never()).deleteById(any());
+    }
+
+    @Test
+    void returnEmptyListWhenNameNotProvided() {
+        List<ProductResponse> responses1 = productService.searchByName(null);
+        List<ProductResponse> responses2 = productService.searchByName("");
+
+        assertTrue(responses1.isEmpty());
+        assertTrue(responses2.isEmpty());
+    }
+
+    @Test
+    void returnNoProductsWhenNameIsNotPresent(){
+        when(productRepository.findByNameContainingIgnoreCase("inexistent")).thenReturn(new ArrayList<>());
+
+        List<ProductResponse> products = productService.searchByName("inexistent");
+
+        assertTrue(products.isEmpty());
+    }
+
+    @Test
+    void returnProductsWhenNameIsPresent(){
+        when(productRepository.findByNameContainingIgnoreCase("SKU-001")).thenReturn(List.of(dummyProduct()));
+
+        List<ProductResponse> products = productService.searchByName("SKU-001");
+
+        assertFalse(products.isEmpty());
+        assertEquals(products.get(0).sku(), "SKU-001");
     }
 }

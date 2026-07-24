@@ -16,4 +16,6 @@ public interface ProductService {
     List<ProductResponse> findAll();
 
     void deleteProduct(Long id);
+
+    List<ProductResponse> searchByName(String name);
 }
