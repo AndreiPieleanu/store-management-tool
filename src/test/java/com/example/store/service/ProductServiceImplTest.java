@@ -8,7 +8,6 @@ import com.example.store.exception.ProductNotFoundException;
 import com.example.store.model.Product;
 import com.example.store.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -21,7 +20,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -110,18 +108,18 @@ class ProductServiceImplTest {
     void throwExceptionWhenProductByIdNotFound() {
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> productService.findById(99L))
-                .isInstanceOf(ProductNotFoundException.class)
-                .hasMessageContaining("id: 99");
+        ProductNotFoundException productNotFoundException = assertThrows(ProductNotFoundException.class, () -> productService.findById(99L));
+
+        assertTrue(productNotFoundException.getMessage().contains("id: 99"));
     }
 
     @Test
     void throwExceptionWhenProductBySkuNotFound() {
         when(productRepository.findBySku("SKU-123")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> productService.findBySku("SKU-123"))
-                .isInstanceOf(ProductNotFoundException.class)
-                .hasMessageContaining("sku: SKU-123");
+        ProductNotFoundException productNotFoundException = assertThrows(ProductNotFoundException.class, () -> productService.findBySku("SKU-123"));
+
+        assertTrue(productNotFoundException.getMessage().contains("sku: SKU-123"));
     }
 
     @Test
@@ -132,5 +130,24 @@ class ProductServiceImplTest {
 
         assertThat(responses).hasSize(1);
         assertThat(responses.get(0).sku()).isEqualTo("SKU-001");
+    }
+
+    @Test
+    void deletesExistingProductWhenFound() {
+        when(productRepository.existsById(1L)).thenReturn(true);
+
+        productService.deleteProduct(1L);
+
+        verify(productRepository).deleteById(1L);
+    }
+
+    @Test
+    void throwExceptionWhenProductDeleteNotFound() {
+        when(productRepository.existsById(99L)).thenReturn(false);
+
+        ProductNotFoundException productNotFoundException = assertThrows(ProductNotFoundException.class, () -> productService.deleteProduct(99L));
+
+        assertTrue(productNotFoundException.getMessage().contains("id: 99"));
+        verify(productRepository, never()).deleteById(any());
     }
 }

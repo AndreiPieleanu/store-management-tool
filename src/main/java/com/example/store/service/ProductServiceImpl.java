@@ -57,4 +57,12 @@ public class ProductServiceImpl implements ProductService{
                 .map(ProductConverter::convertToProductResponse)
                 .toList();
     }
+
+    @Override
+    public void deleteProduct(Long id) {
+        if (!productRepository.existsById(id)) {
+            throw ProductNotFoundException.byId(id);
+        }
+        productRepository.deleteById(id);
+    }
 }

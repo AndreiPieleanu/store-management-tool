@@ -14,4 +14,6 @@ public interface ProductService {
     ProductResponse findBySku(String sku);
 
     List<ProductResponse> findAll();
+
+    void deleteProduct(Long id);
 }
