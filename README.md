@@ -1,6 +1,6 @@
 # Store Management API
 
-A backend-only REST API for managing a store's product catalog, built with **Java 17** and **Spring Boot 3**.
+A backend-only REST API for managing a store's products, built with **Java 17** and **Spring Boot 3**.
 
 ## Tech stack
 
@@ -22,7 +22,6 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
 The app starts on `http://localhost:8080`. An H2 in-memory database is used, so no external DB setup is required.
-On startup, `DataSeeder` inserts 3 demo products (SKU-001, SKU-002, SKU-003) so the API can be exercised immediately.
 
 The H2 console (dev-only) is available at `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:storedb`).
 
@@ -38,8 +37,7 @@ The API uses **HTTP JWT authentication** with two in-memory demo users:
 | `admin`  | `admin123` | ADMIN | Full access: create, change price, delete, and read |
 | `user`   | `user123`  | USER  | Read-only: list and find products                   |
 
-Role checks are enforced both at the URL level (`SecurityConfig`) and again at the method level (`@PreAuthorize`
-on `ProductController`), as extra security.
+Role checks are enforced both at the URL level (`SecurityConfig`) and again at the method level (`@PreAuthorize` on `ProductController`), as extra security.
 
 ## Endpoints
 
@@ -96,7 +94,7 @@ All errors are returned as a consistent JSON:
 
 ## Logging
 
-- Every request is logged by `RequestLoggingFilter` with method, path, authenticated user, response status and duration. It is useful as a basic checking trail of who changed what.
+- Every request is logged by `RequestLoggingFilter` with method, path, authenticated user, response status and duration. It is useful as a basic guardrail of who changed what.
 - The service layer logs key business events (product created, price changed, product deleted) and rejected operations (duplicate SKU, not found) at `INFO`/`WARN` level.
 - Unexpected exceptions are logged at `ERROR` with the full stack trace, while only a safe generic message is returned to the client.
 - Logs go to both console and `logs/store-management-api.log` (see `application-local.properties`).
