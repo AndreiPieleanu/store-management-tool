@@ -28,7 +28,7 @@ jobs:
         distribution: 'temurin'
         cache: maven
     - name: Build and test
-      run: mvn clean test
+      run: mvn clean package
 
     - name: Build Docker image
       run: docker build -t ${{ secrets.DOCKER_USERNAME }}/store-management-api:latest .
