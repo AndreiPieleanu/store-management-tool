@@ -2,10 +2,13 @@ package com.example.store.service;
 
 import com.example.store.dto.CreateProductRequest;
 import com.example.store.dto.CreateProductResponse;
+import com.example.store.dto.ProductResponse;
 import com.example.store.exception.DuplicateSkuException;
+import com.example.store.exception.ProductNotFoundException;
 import com.example.store.model.Product;
 import com.example.store.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -14,7 +17,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -66,7 +73,7 @@ class ProductServiceImplTest {
     }
 
     @Test
-    void rejectsDuplicateSku() {
+    void addProductShouldThrowExceptionWhenSkuExists() {
         var request = new CreateProductRequest("Wireless Mouse", "SKU-001", new BigDecimal("19.99"), 50, "Electronics");
         when(productRepository.existsBySku("SKU-001")).thenReturn(true);
 
@@ -76,5 +83,54 @@ class ProductServiceImplTest {
 
         assertTrue(duplicateSkuException.getMessage().contains("SKU-001"));
         verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void returnProductWhenFoundById() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(dummyProduct()));
+
+        ProductResponse response = productService.findById(1L);
+
+        assertThat(response.id()).isEqualTo(1L);
+        assertThat(response.name()).isEqualTo("Wireless Mouse");
+    }
+
+    @Test
+    void returnProductWhenFoundBySku() {
+        when(productRepository.findBySku("SKU-001")).thenReturn(Optional.of(dummyProduct()));
+
+        ProductResponse response = productService.findBySku("SKU-001");
+
+        assertThat(response.id()).isEqualTo(1L);
+        assertThat(response.sku()).isEqualTo("SKU-001");
+        assertThat(response.name()).isEqualTo("Wireless Mouse");
+    }
+
+    @Test
+    void throwExceptionWhenProductByIdNotFound() {
+        when(productRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> productService.findById(99L))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessageContaining("id: 99");
+    }
+
+    @Test
+    void throwExceptionWhenProductBySkuNotFound() {
+        when(productRepository.findBySku("SKU-123")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> productService.findBySku("SKU-123"))
+                .isInstanceOf(ProductNotFoundException.class)
+                .hasMessageContaining("sku: SKU-123");
+    }
+
+    @Test
+    void returnAllProducts() {
+        when(productRepository.findAll()).thenReturn(List.of(dummyProduct()));
+
+        List<ProductResponse> responses = productService.findAll();
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).sku()).isEqualTo("SKU-001");
     }
 }

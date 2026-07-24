@@ -2,15 +2,15 @@ package com.example.store.controller;
 
 import com.example.store.dto.CreateProductRequest;
 import com.example.store.dto.CreateProductResponse;
+import com.example.store.dto.ProductResponse;
 import com.example.store.service.ProductService;
-import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
@@ -22,5 +22,20 @@ public class ProductController {
     public ResponseEntity<CreateProductResponse> addProduct(@RequestBody CreateProductRequest request){
         var response = productService.createProduct(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductResponse> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(productService.findById(id));
+    }
+
+    @GetMapping("/sku/{sku}")
+    public ResponseEntity<ProductResponse> findBySku(@PathVariable String sku) {
+        return ResponseEntity.ok(productService.findBySku(sku));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ProductResponse>> findAll() {
+        return ResponseEntity.ok(productService.findAll());
     }
 }
