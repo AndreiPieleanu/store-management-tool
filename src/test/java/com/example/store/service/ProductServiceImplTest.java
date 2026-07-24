@@ -3,6 +3,7 @@ package com.example.store.service;
 import com.example.store.dto.CreateProductRequest;
 import com.example.store.dto.CreateProductResponse;
 import com.example.store.dto.ProductResponse;
+import com.example.store.dto.ProductUpdateRequest;
 import com.example.store.exception.DuplicateSkuException;
 import com.example.store.exception.ProductNotFoundException;
 import com.example.store.model.Product;
@@ -20,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -90,8 +90,8 @@ class ProductServiceImplTest {
 
         ProductResponse response = productService.findById(1L);
 
-        assertThat(response.id()).isEqualTo(1L);
-        assertThat(response.name()).isEqualTo("Wireless Mouse");
+        assertEquals(response.id(),1L);
+        assertEquals(response.name(),"Wireless Mouse");
     }
 
     @Test
@@ -100,9 +100,9 @@ class ProductServiceImplTest {
 
         ProductResponse response = productService.findBySku("SKU-001");
 
-        assertThat(response.id()).isEqualTo(1L);
-        assertThat(response.sku()).isEqualTo("SKU-001");
-        assertThat(response.name()).isEqualTo("Wireless Mouse");
+        assertEquals(response.id(),1L);
+        assertEquals(response.sku(),"SKU-001");
+        assertEquals(response.name(),"Wireless Mouse");
     }
 
     @Test
@@ -129,8 +129,8 @@ class ProductServiceImplTest {
 
         List<ProductResponse> responses = productService.findAll();
 
-        assertThat(responses).hasSize(1);
-        assertThat(responses.get(0).sku()).isEqualTo("SKU-001");
+        assertEquals(responses.size(),1);
+        assertEquals(responses.get(0).sku(), "SKU-001");
     }
 
     @Test
@@ -178,5 +178,87 @@ class ProductServiceImplTest {
 
         assertFalse(products.isEmpty());
         assertEquals(products.get(0).sku(), "SKU-001");
+    }
+
+    @Test
+    void updateProductPriceWhenOnlyPriceProvided() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(dummyProduct()));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        ProductUpdateRequest request = new ProductUpdateRequest(null, new BigDecimal("24.50"), null, null);
+
+        ProductResponse response = productService.updateProduct(1L, request);
+
+        assertEquals(response.price().toPlainString(), "24.50");
+        assertEquals(response.name(), "Wireless Mouse");
+        assertEquals(response.quantity(),50);
+    }
+
+    @Test
+    void updatesMultipleProductFieldsAtOnce() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(dummyProduct()));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        ProductUpdateRequest request = new ProductUpdateRequest("Wireless Mouse Pro", null, 75, "Peripherals");
+
+        ProductResponse response = productService.updateProduct(1L, request);
+
+        assertEquals(response.name(),"Wireless Mouse Pro");
+        assertEquals(response.quantity(), 75);
+        assertEquals(response.category(), "Peripherals");
+        assertEquals(response.price().toPlainString(), "19.99"); // unchanged
+    }
+
+    @Test
+    void skuIsNeverModified() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(dummyProduct()));
+        when(productRepository.save(any(Product.class))).thenAnswer(inv -> inv.getArgument(0));
+        ProductUpdateRequest request = new ProductUpdateRequest("Renamed", null, null, null);
+
+        ProductResponse response = productService.updateProduct(1L, request);
+
+        assertEquals(response.sku(), "SKU-001");
+    }
+
+    @Test
+    void rejectsNegativePrice() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(dummyProduct()));
+        ProductUpdateRequest request = new ProductUpdateRequest(null, new BigDecimal("-5.00"), null, null);
+
+        IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> productService.updateProduct(1L, request));
+
+        assertNotNull(illegalArgumentException);
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsNegativeQuantity() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(dummyProduct()));
+        ProductUpdateRequest request = new ProductUpdateRequest(null, null, -10, null);
+
+        IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> productService.updateProduct(1L, request));
+
+        assertNotNull(illegalArgumentException);
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsEmptyUpdate() {
+        when(productRepository.findById(1L)).thenReturn(Optional.of(dummyProduct()));
+        ProductUpdateRequest request = new ProductUpdateRequest(null, null, null, null);
+
+        IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> productService.updateProduct(1L, request));
+
+        assertNotNull(illegalArgumentException);
+        verify(productRepository, never()).save(any());
+    }
+
+    @Test
+    void throwsWhenProductMissing() {
+        when(productRepository.findById(42L)).thenReturn(Optional.empty());
+        ProductUpdateRequest request = new ProductUpdateRequest(null, new BigDecimal("9.99"), null, null);
+
+        ProductNotFoundException productNotFoundException = assertThrows(ProductNotFoundException.class, () -> productService.updateProduct(42L, request));
+
+        assertNotNull(productNotFoundException);
+        verify(productRepository, never()).save(any());
     }
 }

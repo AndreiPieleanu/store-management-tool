@@ -1,8 +1,6 @@
 package com.example.store.controller;
 
-import com.example.store.dto.CreateProductRequest;
-import com.example.store.dto.CreateProductResponse;
-import com.example.store.dto.ProductResponse;
+import com.example.store.dto.*;
 import com.example.store.service.ProductService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -48,5 +46,11 @@ public class ProductController {
     public ResponseEntity<List<ProductResponse>> findProductsByFilters(
             @RequestParam(required = false) String name) {
         return ResponseEntity.ok(productService.searchByName(name));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<ProductResponse> updateProduct(@PathVariable Long id,
+                                                         @RequestBody ProductUpdateRequest request){
+        return ResponseEntity.ok(productService.updateProduct(id, request));
     }
 }
