@@ -43,3 +43,4 @@ build/
 .vscode/
 data
 logs
+.env
