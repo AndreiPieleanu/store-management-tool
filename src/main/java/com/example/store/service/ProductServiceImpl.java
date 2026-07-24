@@ -11,6 +11,7 @@ import com.example.store.repository.ProductRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -64,5 +65,16 @@ public class ProductServiceImpl implements ProductService{
             throw ProductNotFoundException.byId(id);
         }
         productRepository.deleteById(id);
+    }
+
+    @Override
+    public List<ProductResponse> searchByName(String name) {
+        List<ProductResponse> products;
+        if(name == null || name.isBlank()){
+            products = productRepository.findAll().stream().map(ProductConverter::convertToProductResponse).toList();
+        } else {
+            products = productRepository.findByNameContainingIgnoreCase(name).stream().map(ProductConverter::convertToProductResponse).toList();
+        }
+        return products;
     }
 }
