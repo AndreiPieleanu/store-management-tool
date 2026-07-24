@@ -3,11 +3,15 @@ package com.example.store.service;
 import com.example.store.converter.ProductConverter;
 import com.example.store.dto.CreateProductRequest;
 import com.example.store.dto.CreateProductResponse;
+import com.example.store.dto.ProductResponse;
 import com.example.store.exception.DuplicateSkuException;
+import com.example.store.exception.ProductNotFoundException;
 import com.example.store.model.Product;
 import com.example.store.repository.ProductRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -30,6 +34,27 @@ public class ProductServiceImpl implements ProductService{
 
         var saved = productRepository.save(product);
 
-        return ProductConverter.fromEntity(saved);
+        return ProductConverter.convertToCreateProductResponse(saved);
+    }
+
+    @Override
+    public ProductResponse findById(Long id) {
+        return productRepository.findById(id)
+                .map(ProductConverter::convertToProductResponse)
+                .orElseThrow(() -> ProductNotFoundException.byId(id));
+    }
+
+    @Override
+    public ProductResponse findBySku(String sku) {
+        return productRepository.findBySku(sku)
+                .map(ProductConverter::convertToProductResponse)
+                .orElseThrow(() -> ProductNotFoundException.bySku(sku));
+    }
+
+    @Override
+    public List<ProductResponse> findAll() {
+        return productRepository.findAll().stream()
+                .map(ProductConverter::convertToProductResponse)
+                .toList();
     }
 }
