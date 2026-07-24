@@ -28,7 +28,10 @@ jobs:
         distribution: 'temurin'
         cache: maven
     - name: Build and test
-      run: mvn clean package
+      env:
+        LOCAL_JWT_SECRET: ${{ secrets.LOCAL_JWT_SECRET }}
+        LOCAL_JWT_EXPIRATION: ${{ secrets.LOCAL_JWT_EXPIRATION }}
+      run: mvn clean package -Dspring.profiles.active=test
 
     - name: Build Docker image
       run: docker build -t ${{ secrets.DOCKER_USERNAME }}/store-management-api:latest .
