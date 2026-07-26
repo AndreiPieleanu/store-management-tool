@@ -6,7 +6,7 @@ A backend-only REST API for managing a store's products, built with **Java 17** 
 
 | Concern     | Choice                                           |
 |-------------|--------------------------------------------------|
-| Language    | Java 17 (records, `var`, text blocks-ready)      |
+| Language    | Java 17 (records, `var`                          |
 | Framework   | Spring Boot 4.1.0                                |
 | Build tool  | Maven                                            |
 | Persistence | Spring Data JPA + H2 in-memory database          |
